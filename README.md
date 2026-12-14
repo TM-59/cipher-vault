@@ -12,6 +12,17 @@ scoring, the possible feedbacks, why eight guesses are enough, the round, one gu
 dependency rule), each with its rule, assumptions, derivation, code, tests and a figure. `make theory-figs`
 regenerates the figures and the measured values; `make theory-check` checks the coverage table.
 
+## Play in the browser (no server)
+
+`make web` checks the JavaScript rules (`web/rules.mjs`) against the Python domain
+(`web/vectors.json`, written by `PYTHONPATH=src uv run --locked python scripts/web_vectors.py`)
+with `node --test`, then copies the page to `dist/`. Open `dist/index.html` through any static
+file server. Tap (or type) four digits, try the code, read how many are in place and elsewhere.
+The owner plays it on a private site behind an owner-only gate, which runs `make web` to build it.
+The FastAPI/SQLite server version below stays as it is.
+
+![The browser version on an iPhone-sized screen](docs/images/web-portrait.png)
+
 ## Run the scaffold
 
 Install Python 3.14 and [uv](https://docs.astral.sh/uv/), then:
@@ -36,7 +47,6 @@ print(game.guess(Code.parse('0203')).feedback)  # one exact, two digit-only
 print(game.guess(Code.parse('0012')).state)
 "
 ```
- No screenshots are claimed before a playable screen exists.
 
 `make test` runs unit and SQLite integration checks. Local JUnit and summary files
 stay under ignored `test-results/`. Pull requests run lint, typing, architecture,
