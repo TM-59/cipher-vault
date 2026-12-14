@@ -51,3 +51,16 @@ Standard library only; see `tests/test_domain.py`.
 
 References checked 2026-11-06. Vocabulary and examples were reviewed against the
 explicit game constraints. No unverified model output is included.
+
+## M4: the static browser version (#4)
+
+- REQ-WEB-RULES: `web/rules.mjs` scores like the Python domain for 8 secrets x 1296 guesses
+  (`web/vectors.json`), and wins, exhausts and refuses like the Round aggregate (`node --test web/rules.test.mjs`).
+- REQ-WEB-VECTORS: `web/vectors.json` is exactly what the Python domain writes (`tests/test_web_vectors.py`).
+- REQ-WEB-SCREEN: one screen plays a round by touch or keyboard on iPhone-sized portrait and landscape
+  screens (text 14 CSS px or more, tap targets 44 CSS px or more, no horizontal scroll), measured with
+  an automated touch check in a headless browser; `window.__tmGate` exposes only the first goal (one
+  scored guess) and the next button to tap.
+- The secret is created in the browser and kept inside the round's closure (not in the DOM, storage or
+  `window`); a single-player static page cannot hide it fully, and a hash would not help because there
+  are only 1296 codes (see #4).
