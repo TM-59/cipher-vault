@@ -99,7 +99,7 @@ const GOLD = '#f2b134'
 const OK = '#5cc98a'
 const box = (i, y, digit, edge = '#a9b4c4') =>
   `<rect x="${3 + i * 15}" y="${y}" width="13" height="15" rx="3" fill="${CARD}" stroke="${edge}" stroke-width="1.5"/>` +
-  (digit === '' ? '' : `<text x="${9.5 + i * 15}" y="${y + 11.5}" font-size="11" font-weight="700" text-anchor="middle" fill="${INK}">${digit}</text>`)
+  (digit === '' ? '' : `<text x="${9.5 + i * 15}" y="${y + 12.5}" font-size="14" font-weight="700" text-anchor="middle" fill="${INK}">${digit}</text>`)
 const row = (y, text, edges = []) => [...text].map((d, i) => box(i, y, d === ' ' ? '' : d, edges[i])).join('')
 
 /** One picture per step of the round. */
