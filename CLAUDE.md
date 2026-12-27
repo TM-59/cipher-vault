@@ -14,6 +14,8 @@
 - `web/rules.mjs` mirrors the domain rules in JavaScript. Change a rule in both places in the same pull
   request and regenerate `web/vectors.json` (`scripts/web_vectors.py`); `tests/test_web_vectors.py` and
   `node --test web/rules.test.mjs` fail on any drift.
+- The words of the browser version live in `web/i18n.mjs` (English and Japanese); `web/i18n.test.mjs` compares the
+  how-to-play text with the rules. `web/help.js` is a shared file: do not edit the copy.
 - Keep `docs/theory` in step with the code: a new rule gets a page section, a figure and a table
   row in the same pull request; `make theory-figs` and `make theory-check` must pass, and the
   README's statement count (8) must match the table.
