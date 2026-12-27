@@ -1,10 +1,31 @@
 // Copyright 2026 TM-59
 // The screen of the static browser version: tap digits, try the code, read the feedback.
+import { HELP, ICONS, WORDS } from './i18n.mjs'
 import { CODE_LENGTH, createRound, DIGITS, randomCode } from './rules.mjs'
 
 const $ = (id) => document.getElementById(id)
 let round = createRound(randomCode())
 let entry = []
+
+// The language: the last choice, else the browser's. Storage can be blocked, then the choice lasts for this visit.
+const KEY = 'cipher-vault-lang'
+let lang = navigator.language.startsWith('ja') ? 'ja' : 'en'
+try {
+  lang = localStorage.getItem(KEY) ?? lang
+} catch {
+  // Blocked storage: keep the browser's language
+}
+if (!(lang in WORDS)) lang = 'en'
+const setLang = (code) => {
+  lang = code
+  try {
+    localStorage.setItem(KEY, code)
+  } catch {
+    // Blocked storage: the choice still holds until the page closes
+  }
+  render()
+}
+$('lang').addEventListener('click', () => setLang(lang === 'ja' ? 'en' : 'ja'))
 
 for (let d = 0; d < DIGITS; d++) {
   const b = document.createElement('button')
@@ -44,6 +65,10 @@ document.addEventListener('keydown', (e) => {
 })
 
 function render() {
+  const w = WORDS[lang]
+  document.documentElement.lang = lang
+  $('lang').textContent = w.other
+  for (const id of ['help', 'lead', 'back', 'submit', 'again']) $(id).textContent = w[id]
   const state = round.state()
   $('slots').innerHTML = ''
   for (let i = 0; i < CODE_LENGTH; i++) {
@@ -56,10 +81,10 @@ function render() {
   $('status').className = state
   $('status').textContent =
     state === 'won'
-      ? `Opened in ${round.history().length} ${round.history().length === 1 ? 'guess' : 'guesses'}!`
+      ? w.won(round.history().length)
       : state === 'exhausted'
-        ? `Locked out. The code was ${answer.join('')}.`
-        : `${round.turnsLeft()} ${round.turnsLeft() === 1 ? 'guess' : 'guesses'} left`
+        ? w.lost(answer.join(''))
+        : w.left(round.turnsLeft())
   for (const b of $('pad').children) b.disabled = state !== 'active' || entry.length >= CODE_LENGTH
   $('back').disabled = state !== 'active' || entry.length === 0
   $('submit').disabled = state !== 'active' || entry.length !== CODE_LENGTH
@@ -67,10 +92,25 @@ function render() {
   $('history').innerHTML = ''
   for (const h of round.history().reverse()) {
     const li = document.createElement('li')
-    li.innerHTML = `<span>#${h.turn}</span><b>${h.guess.join('')}</b><span class="pegs">${h.exact} in place · ${h.partial} elsewhere</span>`
+    li.innerHTML = `<span>#${h.turn}</span><b>${h.guess.join('')}</b><span class="pegs">${w.pegs(h.exact, h.partial)}</span>`
     $('history').append(li)
   }
 }
+
+// The how-to-play page (help.js, a shared file copied unchanged). Nothing moves by itself in this game, so
+// there is no clock to stop: help.js keeps the keys away from the page while it is open.
+const help = window.TmHelp.mount({
+  text: HELP,
+  icons: ICONS,
+  lang: () => lang,
+  setLang,
+  button: () => $('help'),
+  pause: () => {},
+  place: () => [round.history().length, round.state(), entry],
+  clock: () => round.history().length,
+  play: () => {},
+})
+$('help').addEventListener('click', help.open)
 
 // Hook for the automated touch check (a headless browser taps the screen): the first goal is one
 // scored guess; hint() is the centre of the next button to tap (CSS px). It never exposes the code.
