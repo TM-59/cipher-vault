@@ -1,11 +1,21 @@
 // Copyright 2026 TM-59
 // The screen of the static browser version: tap digits, try the code, read the feedback.
 import { HELP, ICONS, WORDS } from './i18n.mjs'
+import {
+  buttonLabel,
+  hasNew,
+  loadStoredRecords,
+  mountRecords,
+  observeGuess,
+  percentOf,
+  saveStoredRecords,
+} from './records.mjs'
 import { CODE_LENGTH, createRound, DIGITS, randomCode } from './rules.mjs'
 
 const $ = (id) => document.getElementById(id)
 let round = createRound(randomCode())
 let entry = []
+const records = loadStoredRecords()
 
 // The language: the last choice, else the browser's. Storage can be blocked, then the choice lasts for this visit.
 const KEY = 'cipher-vault-lang'
@@ -44,7 +54,8 @@ $('back').addEventListener('click', () => {
 })
 $('submit').addEventListener('click', () => {
   if (entry.length !== CODE_LENGTH || round.state() !== 'active') return
-  round.guess(entry)
+  const scored = round.guess(entry)
+  if (observeGuess(records, scored, round.reveal())) saveStoredRecords(records)
   entry = []
   render()
 })
@@ -56,6 +67,7 @@ $('again').addEventListener('click', () => {
 
 // Keyboard: digits 0-5, Backspace deletes, Enter tries the code (or starts a new round at the end).
 document.addEventListener('keydown', (e) => {
+  if (recordsModal.isOpen()) return
   const d = Number(e.key)
   if (e.key.length === 1 && Number.isInteger(d) && d < DIGITS) $('pad').children[d].click()
   else if (e.key === 'Backspace') $('back').click()
@@ -67,6 +79,9 @@ document.addEventListener('keydown', (e) => {
 function render() {
   const w = WORDS[lang]
   document.documentElement.lang = lang
+  document.documentElement.dataset.recordsPct = String(percentOf(records))
+  $('records').textContent = buttonLabel(records, lang)
+  $('records').classList.toggle('has-new', hasNew(records))
   $('lang').textContent = w.other
   for (const id of ['help', 'lead', 'back', 'submit', 'again']) $(id).textContent = w[id]
   const state = round.state()
@@ -96,6 +111,16 @@ function render() {
     $('history').append(li)
   }
 }
+
+const recordsModal = mountRecords({
+  getRecords: () => records,
+  getLang: () => lang,
+  onViewed: () => {
+    saveStoredRecords(records)
+    render()
+  },
+})
+$('records').addEventListener('click', () => recordsModal.open())
 
 // The how-to-play page (help.js, a shared file copied unchanged). Nothing moves by itself in this game, so
 // there is no clock to stop: help.js keeps the keys away from the page while it is open.
