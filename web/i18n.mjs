@@ -4,6 +4,7 @@
 export const WORDS = {
   en: {
     help: 'Help',
+    records: 'Records',
     other: '日本語',
     lead: 'Find the four-digit code (digits 0–5, repeats allowed) in eight guesses. After each guess you see how many digits are in the right place, and how many are right but elsewhere.',
     back: 'Delete',
@@ -16,6 +17,7 @@ export const WORDS = {
   },
   ja: {
     help: '遊び方',
+    records: '記録',
     other: 'English',
     lead: '4 桁の番号(0〜5、同じ数字もあり)を 8 回以内に当てる。試すたびに、数字も位置も合う数と、数字だけ合う数が出る。',
     back: '1 つ消す',
@@ -109,3 +111,53 @@ export const ICONS = [
   `${row(3, '0203', [OK, GOLD, GOLD])}${row(22, '0012', [OK])}`,
   `${row(3, '0012', [OK, OK, OK, OK])}<path d="M24 28v-3a8 8 0 0 1 15-3" fill="none" stroke="${GOLD}" stroke-width="3"/><rect x="21" y="27" width="22" height="12" rx="3" fill="${GOLD}"/>`,
 ]
+
+/** Text for the Records page (web/records.mjs). Locked hints never contain item titles or descriptions. */
+export const RECORDS_TEXT = {
+  en: {
+    title: 'Records',
+    close: 'Close',
+    newLabel: 'NEW',
+    lockedAria: (hint) => `Locked: ${hint}`,
+    shelves: {
+      wins: 'Codebreaking',
+      clues: 'Clue Findings',
+      patterns: 'Code Patterns',
+    },
+    items: {
+      'win.first': { name: 'First Breach', desc: 'Opened your first vault.', hint: 'Crack a 4-digit code once' },
+      'win.fast5': { name: 'Sharp Deduction', desc: 'Opened the vault in 5 guesses or fewer.', hint: 'Solve a code in 5 guesses or fewer' },
+      'win.fast3': { name: 'Lightning Crack', desc: 'Opened the vault in 3 guesses or fewer.', hint: 'Solve a code in 3 guesses or fewer' },
+      'win.last_chance': { name: 'Clutch Unlock', desc: 'Opened the vault on the eighth guess.', hint: 'Solve a code on guess #8' },
+      'clue.clean_miss': { name: 'Elimination', desc: 'Scored 0 in place and 0 elsewhere.', hint: 'Receive a clue with zero matching digits' },
+      'clue.all_four': { name: 'Right Four', desc: 'Found all four digits before final order.', hint: 'Match all 4 digits with at least one misplaced' },
+      'clue.three_exact': { name: 'One Digit Away', desc: 'Placed three digits in exact positions.', hint: 'Score 3 exact digits in a single guess' },
+      'pat.unique': { name: 'Four Distinct', desc: 'Cracked a code with four different digits.', hint: 'Win a round whose code has no repeats' },
+      'pat.repeat': { name: 'Double Trouble', desc: 'Cracked a code with repeated digits.', hint: 'Win a round whose code repeats a digit' },
+      'pat.three_wins': { name: 'Vault Veteran', desc: 'Opened three vaults across rounds.', hint: 'Win 3 rounds across visits' },
+    },
+  },
+  ja: {
+    title: '記録',
+    close: '閉じる',
+    newLabel: '新',
+    lockedAria: (hint) => `まだ: ${hint}`,
+    shelves: {
+      wins: '解錠の記録',
+      clues: '手がかりの発見',
+      patterns: '番号のかたち',
+    },
+    items: {
+      'win.first': { name: '初解錠', desc: '初めて 4 桁の番号を当てて開けた。', hint: '4 桁の番号を 1 回当てて開ける' },
+      'win.fast5': { name: '鋭い推理', desc: '5 回以内で番号を当てた。', hint: '5 回以下の試行で当てる' },
+      'win.fast3': { name: '電光解錠', desc: '3 回以内で番号を当てた。', hint: '3 回以下の試行で当てる' },
+      'win.last_chance': { name: '瀬戸際の解錠', desc: '最後の 8 回目で番号を当てた。', hint: 'ちょうど 8 回目の試行で当てる' },
+      'clue.clean_miss': { name: '全外しの収穫', desc: '位置一致も数字一致も 0 の手がかりを引いた。', hint: '0 と 0 の手がかりを得る' },
+      'clue.all_four': { name: '4 桁そろい踏み', desc: '並べ替え前の 4 桁をすべて見つけた。', hint: '一致と位置違いの合計を 4 かつ未解錠にする' },
+      'clue.three_exact': { name: 'あと 1 桁', desc: '位置も合う数字を 3 つ揃えた。', hint: '1 回の試行で位置一致 3 を出す' },
+      'pat.unique': { name: '重複なし攻略', desc: '同じ数字を含まない番号を当てた。', hint: '同じ数字のない番号で勝利する' },
+      'pat.repeat': { name: '重複あり攻略', desc: '同じ数字を含む番号を当てた。', hint: '同じ数字のある番号で勝利する' },
+      'pat.three_wins': { name: '熟練の解錠師', desc: '通算で 3 回金庫を開けた。', hint: '通算 3 回の勝利を達成する' },
+    },
+  },
+}
